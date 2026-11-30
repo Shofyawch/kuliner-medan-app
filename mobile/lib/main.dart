@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
-import 'screens/home_screen.dart';
-import 'screens/login_screen.dart';
+import 'screens/splash_screen.dart';
 import 'tema.dart';
 
 Future<void> main() async {
@@ -20,7 +19,7 @@ class KulinerMedanApp extends StatelessWidget {
       title: 'Kuliner Khas Medan',
       debugShowCheckedModeBanner: false,
       theme: buatTemaKuliner(),
-      home: Api.instance.sudahLogin ? const HomeScreen() : const LoginScreen(),
+      home: const SplashScreen(),
     );
   }
 }

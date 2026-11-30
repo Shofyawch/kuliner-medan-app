@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../api.dart';
 import '../models.dart';
@@ -141,6 +142,40 @@ class _DetailScreenState extends State<DetailScreen> {
           preferredSize: Size.fromHeight(2),
           child: ColoredBox(color: WarnaKuliner.emas, child: SizedBox(height: 2, width: double.infinity)),
         ),
+        actions: [
+          if (_r?.linkMaps != null && _r!.linkMaps!.isNotEmpty)
+            IconButton(
+              tooltip: 'Buka di Google Maps',
+              icon: const Icon(Icons.map_outlined, color: WarnaKuliner.emasTerang),
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: _r!.linkMaps!));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Link Maps disalin ke clipboard!'),
+                    backgroundColor: WarnaKuliner.hijauTeks,
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+            ),
+          IconButton(
+            tooltip: 'Salin nama restoran',
+            icon: const Icon(Icons.share_outlined, color: WarnaKuliner.emasTerang),
+            onPressed: () {
+              final r = _r;
+              if (r == null) return;
+              final teks = '${r.nama}\n${r.alamat}, ${r.kecamatan}\n⭐ ${r.rating.toStringAsFixed(1)} · ${r.hargaLabel}';
+              Clipboard.setData(ClipboardData(text: teks));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Info restoran disalin!'),
+                  backgroundColor: WarnaKuliner.hijauTeks,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+          ),
+        ],
       ),
       floatingActionButton: r == null
           ? null
@@ -258,6 +293,15 @@ class _DetailScreenState extends State<DetailScreen> {
                   _baris(Icons.payments, r.hargaLabel),
                   if (r.noTelepon != null && r.noTelepon!.isNotEmpty)
                     _baris(Icons.phone, r.noTelepon!),
+                  if (r.linkMaps != null && r.linkMaps!.isNotEmpty)
+                    _baris(Icons.map_outlined, 'Lihat di Google Maps (salin dari ikon 🗺️ di atas)'),
+                  if (r.jarakKm != null) ...[ 
+                    const SizedBox(height: 4),
+                    _baris(
+                      Icons.near_me,
+                      '${r.jarakKm!.toStringAsFixed(1)} km dari pusat kota',
+                    ),
+                  ],
                   if (r.deskripsi != null && r.deskripsi!.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Text(

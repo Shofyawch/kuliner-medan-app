@@ -21,6 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Restoran> _data = [];
   int _page = 1;
   int _totalPages = 1;
+  int _totalRestoran = 0;
   bool _loading = false;
   String? _error;
 
@@ -71,6 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       _data.addAll(list);
       _totalPages = total;
+      if (_page == 1) _totalRestoran = list.isEmpty ? 0 : _data.length + (total - 1) * 10;
     } on ApiException catch (e) {
       if (e.status == 401) {
         _keLogin();
@@ -144,6 +146,22 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(Icons.restaurant, size: 13, color: WarnaKuliner.emasTerang),
+                    const SizedBox(width: 5),
+                    Text(
+                      _kategoriDipilih.isEmpty
+                          ? 'Jelajahi kuliner khas Kota Medan'
+                          : 'Kategori: $_kategoriDipilih',
+                      style: const TextStyle(
+                        color: Color(0xFFF3E3C9),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 TextField(
