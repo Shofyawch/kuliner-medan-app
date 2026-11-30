@@ -383,7 +383,7 @@ class _HomeScreenState extends State<HomeScreen> {
       height: 155,
       width: double.infinity,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => fallback,
+      errorBuilder: (_, _, _) => fallback,
     );
   }
 }
