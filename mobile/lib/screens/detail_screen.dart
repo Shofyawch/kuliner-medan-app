@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../models.dart';
+import '../tema.dart';
 
 class DetailScreen extends StatefulWidget {
   final String slug;
@@ -48,6 +49,10 @@ class _DetailScreenState extends State<DetailScreen> {
     final kirim = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      backgroundColor: WarnaKuliner.krem,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           left: 20,
@@ -62,7 +67,11 @@ class _DetailScreenState extends State<DetailScreen> {
             children: [
               Text(
                 'Ulasan untuk ${r.nama}',
-                style: Theme.of(ctx).textTheme.titleMedium,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: WarnaKuliner.marunGelap,
+                ),
               ),
               const SizedBox(height: 8),
               Row(
@@ -72,8 +81,8 @@ class _DetailScreenState extends State<DetailScreen> {
                     IconButton(
                       icon: Icon(
                         i <= bintang ? Icons.star : Icons.star_border,
-                        color: Colors.amber,
-                        size: 32,
+                        color: WarnaKuliner.emas,
+                        size: 34,
                       ),
                       onPressed: () => setSheet(() => bintang = i),
                     ),
@@ -84,14 +93,13 @@ class _DetailScreenState extends State<DetailScreen> {
                 maxLength: 500,
                 maxLines: 3,
                 decoration: const InputDecoration(
-                  hintText: 'Komentar (opsional)',
-                  border: OutlineInputBorder(),
+                  hintText: 'Tulis pengalaman makanmu (opsional)',
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Kirim'),
+                child: const Text('Kirim Ulasan'),
               ),
             ],
           ),
@@ -103,13 +111,23 @@ class _DetailScreenState extends State<DetailScreen> {
     try {
       await Api.instance.tulisUlasan(r.id, bintang, komentar.text.trim());
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Ulasan terkirim.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ulasan terkirim.'),
+          backgroundColor: WarnaKuliner.hijauTeks,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
       _muat();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: WarnaKuliner.marunGelap,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
@@ -117,13 +135,22 @@ class _DetailScreenState extends State<DetailScreen> {
   Widget build(BuildContext context) {
     final r = _r;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.nama)),
+      appBar: AppBar(
+        title: Text(widget.nama),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(color: WarnaKuliner.emas, child: SizedBox(height: 2, width: double.infinity)),
+        ),
+      ),
       floatingActionButton: r == null
           ? null
           : FloatingActionButton.extended(
               onPressed: _tulisUlasan,
               icon: const Icon(Icons.rate_review),
-              label: const Text('Tulis ulasan'),
+              label: const Text(
+                'Tulis Ulasan',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
       body: _error != null
           ? Center(
@@ -143,117 +170,210 @@ class _DetailScreenState extends State<DetailScreen> {
               ),
             )
           : r == null
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(onRefresh: _muat, child: _isi(r)),
+          ? const Center(
+              child: CircularProgressIndicator(color: WarnaKuliner.marun),
+            )
+          : RefreshIndicator(
+              color: WarnaKuliner.marun,
+              onRefresh: _muat,
+              child: _isi(r),
+            ),
     );
   }
 
   Widget _isi(Restoran r) {
-    final tema = Theme.of(context).textTheme;
     return ListView(
       padding: const EdgeInsets.only(bottom: 96),
       children: [
         if (r.foto != null && r.foto!.isNotEmpty)
           Image.network(
             r.foto!,
-            height: 200,
+            height: 220,
+            width: double.infinity,
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => const SizedBox.shrink(),
           ),
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(r.nama, style: tema.headlineSmall),
-              const SizedBox(height: 4),
-              Text('${r.kategori} · ${r.jenisMasakan}'),
-              const SizedBox(height: 8),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 4,
+          padding: const EdgeInsets.all(14),
+          child: Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.star, color: Colors.amber, size: 18),
                   Text(
-                    '${r.rating.toStringAsFixed(1)} Google (${r.jumlahUlasan})',
-                  ),
-                  if (r.ratingWeb != null)
-                    Text(
-                      '· ${r.ratingWeb!.toStringAsFixed(1)} pengunjung (${r.jumlahUlasanWeb})',
+                    r.nama,
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: WarnaKuliner.marunGelap,
                     ),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: WarnaKuliner.kremKartu,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '${r.kategori} · ${r.jenisMasakan}',
+                          style: const TextStyle(
+                            color: Color(0xFF735312),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      BadgeHalal(infoHalal: r.infoHalal),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    children: [
+                      const Icon(Icons.star, color: WarnaKuliner.emas, size: 19),
+                      Text(
+                        '${r.rating.toStringAsFixed(1)} Google (${r.jumlahUlasan})',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: WarnaKuliner.teks,
+                        ),
+                      ),
+                      if (r.ratingWeb != null)
+                        Text(
+                          '· ${r.ratingWeb!.toStringAsFixed(1)} pengunjung (${r.jumlahUlasanWeb})',
+                          style: const TextStyle(color: WarnaKuliner.abu),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  _baris(Icons.place, '${r.alamat}, ${r.kecamatan}'),
+                  _baris(Icons.payments, r.hargaLabel),
+                  if (r.noTelepon != null && r.noTelepon!.isNotEmpty)
+                    _baris(Icons.phone, r.noTelepon!),
+                  if (r.deskripsi != null && r.deskripsi!.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      r.deskripsi!,
+                      style: const TextStyle(color: WarnaKuliner.teks, height: 1.45),
+                    ),
+                  ],
                 ],
               ),
-              const SizedBox(height: 8),
-              _baris(Icons.place, '${r.alamat}, ${r.kecamatan}'),
-              _baris(Icons.payments, r.hargaLabel),
-              if (r.noTelepon != null && r.noTelepon!.isNotEmpty)
-                _baris(Icons.phone, r.noTelepon!),
-              if (r.infoHalal != null && r.infoHalal!.isNotEmpty)
-                _baris(
-                  Icons.info_outline,
-                  'Info halal: ${r.infoHalal} (belum tentu terverifikasi)',
-                ),
-              if (r.deskripsi != null && r.deskripsi!.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(r.deskripsi!),
-              ],
-            ],
+            ),
           ),
         ),
-        const Divider(),
-        _judul('Menu (${r.menu.length})'),
+        _judul('Daftar Menu (${r.menu.length})'),
         if (r.menu.isEmpty)
           const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Belum ada menu.'),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text('Belum ada menu.', style: TextStyle(color: WarnaKuliner.abu)),
           ),
         for (final m in r.menu)
-          ListTile(
-            dense: true,
-            title: Text(m.nama),
-            subtitle: m.kategori == null ? null : Text(m.kategori!),
-            trailing: Text(rupiah(m.harga)),
-          ),
-        const Divider(),
-        _judul('Ulasan pengunjung (${_ulasan.length})'),
-        if (_ulasan.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Belum ada ulasan.'),
-          ),
-        for (final u in _ulasan)
-          ListTile(
-            leading: CircleAvatar(
-              child: Text(
-                u.pengguna.isEmpty ? '?' : u.pengguna[0].toUpperCase(),
+          Card(
+            margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            child: ListTile(
+              dense: true,
+              leading: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: WarnaKuliner.kremKartu,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.restaurant_menu, size: 18, color: WarnaKuliner.marun),
+              ),
+              title: Text(
+                m.nama,
+                style: const TextStyle(fontWeight: FontWeight.w600, color: WarnaKuliner.teks),
+              ),
+              subtitle: m.kategori == null
+                  ? null
+                  : Text(m.kategori!, style: const TextStyle(color: WarnaKuliner.abu)),
+              trailing: Text(
+                rupiah(m.harga),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: WarnaKuliner.marun,
+                  fontSize: 13.5,
+                ),
               ),
             ),
-            title: Row(
-              children: [
-                Expanded(child: Text(u.pengguna)),
-                for (var i = 0; i < u.rating; i++)
-                  const Icon(Icons.star, size: 14, color: Colors.amber),
-              ],
+          ),
+        const SizedBox(height: 8),
+        _judul('Ulasan Pengunjung (${_ulasan.length})'),
+        if (_ulasan.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text('Belum ada ulasan.', style: TextStyle(color: WarnaKuliner.abu)),
+          ),
+        for (final u in _ulasan)
+          Card(
+            margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: WarnaKuliner.marun,
+                foregroundColor: WarnaKuliner.emasTerang,
+                child: Text(
+                  u.pengguna.isEmpty ? '?' : u.pengguna[0].toUpperCase(),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              title: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      u.pengguna,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  for (var i = 0; i < u.rating; i++)
+                    const Icon(Icons.star, size: 15, color: WarnaKuliner.emas),
+                ],
+              ),
+              subtitle: u.komentar == null
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(u.komentar!, style: const TextStyle(color: WarnaKuliner.teks)),
+                    ),
             ),
-            subtitle: u.komentar == null ? null : Text(u.komentar!),
           ),
       ],
     );
   }
 
   Widget _judul(String s) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-    child: Text(s, style: Theme.of(context).textTheme.titleMedium),
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+    child: Text(
+      s,
+      style: const TextStyle(
+        fontSize: 16.5,
+        fontWeight: FontWeight.w800,
+        color: WarnaKuliner.marunGelap,
+      ),
+    ),
   );
 
   Widget _baris(IconData ikon, String teks) => Padding(
-    padding: const EdgeInsets.only(top: 4),
+    padding: const EdgeInsets.only(top: 6),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(ikon, size: 18),
-        const SizedBox(width: 6),
-        Expanded(child: Text(teks)),
+        Icon(ikon, size: 17, color: WarnaKuliner.marun),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            teks,
+            style: const TextStyle(color: WarnaKuliner.teks, fontSize: 13.5),
+          ),
+        ),
       ],
     ),
   );
