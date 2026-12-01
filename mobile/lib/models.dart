@@ -59,6 +59,7 @@ class Restoran {
   final int jumlahUlasan;
   final double? ratingWeb;
   final int jumlahUlasanWeb;
+  final int versi;
   final String? infoHalal;
   final String? foto;
   final double? jarakKm;
@@ -84,6 +85,7 @@ class Restoran {
     required this.jumlahUlasan,
     this.ratingWeb,
     required this.jumlahUlasanWeb,
+    this.versi = 1,
     this.infoHalal,
     this.foto,
     this.jarakKm,
@@ -112,6 +114,7 @@ class Restoran {
       jumlahUlasan: _toInt(j['jumlah_ulasan']) ?? 0,
       ratingWeb: _toDouble(j['rating_web']),
       jumlahUlasanWeb: _toInt(j['jumlah_ulasan_web']) ?? 0,
+      versi: _toInt(j['versi']) ?? 1,
       infoHalal: j['info_halal'],
       foto: j['foto'],
       jarakKm: _toDouble(j['jarak_km']),
@@ -138,12 +141,14 @@ class Ulasan {
   final String pengguna;
   final int rating;
   final String? komentar;
+  final int versi;
   final String? dibuat;
   Ulasan({
     required this.id,
     required this.pengguna,
     required this.rating,
     this.komentar,
+    this.versi = 1,
     this.dibuat,
   });
 
@@ -152,6 +157,7 @@ class Ulasan {
     pengguna: (j['pengguna'] ?? '-').toString(),
     rating: _toInt(j['rating']) ?? 0,
     komentar: j['komentar'],
+    versi: _toInt(j['versi']) ?? 1,
     dibuat: j['dibuat']?.toString(),
   );
 }

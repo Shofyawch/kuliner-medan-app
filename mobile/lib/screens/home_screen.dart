@@ -286,11 +286,14 @@ class _HomeScreenState extends State<HomeScreen> {
             margin: const EdgeInsets.symmetric(vertical: 7),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => DetailScreen(slug: r.slug, nama: r.nama),
-                ),
-              ),
+              onTap: () async {
+                final berubah = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(
+                    builder: (_) => DetailScreen(slug: r.slug, nama: r.nama),
+                  ),
+                );
+                if (berubah == true && mounted) _muatUlang();
+              },
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
