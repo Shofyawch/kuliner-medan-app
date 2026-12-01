@@ -8,4 +8,4 @@
 ///     server harus dijalankan dengan `php spark serve --host 0.0.0.0 --port 8081`)
 /// - Lewat ngrok: https://xxxx.ngrok-free.dev/api/v1
 /// - Flutter Web / Windows desktop: http://127.0.0.1:8081/api/v1
-const String apiBaseUrl = 'http://localhost:8081/api/v1';
+const String apiBaseUrl = 'http://localhost:8080/api/v1';
