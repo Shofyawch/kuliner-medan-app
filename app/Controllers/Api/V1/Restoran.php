@@ -50,7 +50,8 @@ class Restoran extends BaseController
             'jumlah_ulasan_web' => (int) ($r['jumlah_ulasan_web'] ?? 0),
             'versi'         => isset($r['versi']) ? (int) $r['versi'] : null,
             'info_halal'    => $r['info_halal'] ?? null,
-            'foto'          => $r['link_foto'] ?? null,
+           'foto'          => empty($r['link_foto']) ? null
+    : (str_starts_with($r['link_foto'], 'http') ? $r['link_foto'] : base_url($r['link_foto'])),
         ];
         if (isset($r['jarak_km'])) {
             $hasil['jarak_km'] = (float) $r['jarak_km'];

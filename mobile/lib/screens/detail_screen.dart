@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../api.dart';
+import '../config.dart';
 import '../models.dart';
 import '../tema.dart';
 
@@ -141,6 +143,40 @@ class _DetailScreenState extends State<DetailScreen> {
           preferredSize: Size.fromHeight(2),
           child: ColoredBox(color: WarnaKuliner.emas, child: SizedBox(height: 2, width: double.infinity)),
         ),
+        actions: [
+          if (_r?.linkMaps != null && _r!.linkMaps!.isNotEmpty)
+            IconButton(
+              tooltip: 'Buka di Google Maps',
+              icon: const Icon(Icons.map_outlined, color: WarnaKuliner.emasTerang),
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: _r!.linkMaps!));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Link Maps disalin ke clipboard!'),
+                    backgroundColor: WarnaKuliner.hijauTeks,
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+            ),
+          IconButton(
+            tooltip: 'Salin nama restoran',
+            icon: const Icon(Icons.share_outlined, color: WarnaKuliner.emasTerang),
+            onPressed: () {
+              final r = _r;
+              if (r == null) return;
+              final teks = '${r.nama}\n${r.alamat}, ${r.kecamatan}\n⭐ ${r.rating.toStringAsFixed(1)} · ${r.hargaLabel}';
+              Clipboard.setData(ClipboardData(text: teks));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Info restoran disalin!'),
+                  backgroundColor: WarnaKuliner.hijauTeks,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+          ),
+        ],
       ),
       floatingActionButton: r == null
           ? null
@@ -258,6 +294,15 @@ class _DetailScreenState extends State<DetailScreen> {
                   _baris(Icons.payments, r.hargaLabel),
                   if (r.noTelepon != null && r.noTelepon!.isNotEmpty)
                     _baris(Icons.phone, r.noTelepon!),
+                  if (r.linkMaps != null && r.linkMaps!.isNotEmpty)
+                    _baris(Icons.map_outlined, 'Lihat di Google Maps (salin dari ikon 🗺️ di atas)'),
+                  if (r.jarakKm != null) ...[ 
+                    const SizedBox(height: 4),
+                    _baris(
+                      Icons.near_me,
+                      '${r.jarakKm!.toStringAsFixed(1)} km dari pusat kota',
+                    ),
+                  ],
                   if (r.deskripsi != null && r.deskripsi!.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Text(
@@ -281,14 +326,7 @@ class _DetailScreenState extends State<DetailScreen> {
             margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
             child: ListTile(
               dense: true,
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: WarnaKuliner.kremKartu,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.restaurant_menu, size: 18, color: WarnaKuliner.marun),
-              ),
+              leading: _fotoMenu(m.nama),
               title: Text(
                 m.nama,
                 style: const TextStyle(fontWeight: FontWeight.w600, color: WarnaKuliner.teks),
@@ -375,6 +413,28 @@ class _DetailScreenState extends State<DetailScreen> {
           ),
         ),
       ],
+    ),
+  );
+}
+
+Widget _fotoMenu(String nama) {
+  final slug = nama
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(10),
+    child: Image.network(
+      '${Uri.parse(apiBaseUrl).origin}/img/menu/$slug.jpg',
+      width: 48,
+      height: 48,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Container(
+        width: 48,
+        height: 48,
+        color: WarnaKuliner.kremKartu,
+        child: const Icon(Icons.restaurant_menu, size: 18, color: WarnaKuliner.marun),
+      ),
     ),
   );
 }
