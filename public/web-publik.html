@@ -49,6 +49,15 @@
   .menu-grup { margin:14px 0 4px; color:var(--marun); }
   .ulasan { padding:10px 0; border-bottom:1px solid var(--garis); }
   .ulasan small { color:#7a6a63; }
+  .ulasan-atas { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .opsi-ulasan-wrap { position:relative; display:inline-flex; align-items:center; }
+  .btn-titik-ulasan { padding:2px 8px; border:1px solid transparent; background:transparent; color:#7a6a63; font-size:18px; line-height:1; border-radius:6px; }
+  .btn-titik-ulasan:hover { background:#faf4ea; border-color:var(--garis); color:var(--marun); }
+  .menu-ulasan-popup { position:absolute; right:0; top:calc(100% + 4px); background:#fff; border:1px solid var(--garis); border-radius:10px; box-shadow:0 8px 24px rgba(48,24,14,.14); min-width:130px; z-index:20; padding:4px; }
+  .menu-ulasan-popup button { width:100%; border:0; background:none; text-align:left; padding:7px 10px; border-radius:7px; font-size:13.5px; font-weight:600; }
+  .menu-ulasan-popup button:hover { background:#faf4ea; color:var(--marun); }
+  .menu-ulasan-popup button.hapus { color:var(--bahaya); }
+  .menu-ulasan-popup button.hapus:hover { background:#fde8e6; }
   .tombol { display:inline-block; padding:8px 14px; background:var(--marun); color:#fff; border-radius:8px; text-decoration:none; }
   #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#2b2220; color:#fff; padding:10px 16px; border-radius:10px; opacity:0; transition:opacity .2s; pointer-events:none; }
   #toast.tampil { opacity:1; }
@@ -286,26 +295,43 @@ async function muatUlasan(id) {
     const r = await api('GET', '/restoran/' + id + '/ulasan?per_page=50');
     const milik = r.data.find((u) => u.pengguna === saya) || null;
     const rata = r.meta.rata_rata_rating;
-    const daftar = r.data.map((u) => `
+    const daftar = r.data.map((u) => {
+      const milikIni = u.pengguna === saya;
+      return `
       <div class="ulasan">
-        <span class="bintang">${'&#9733;'.repeat(u.rating)}${'&#9734;'.repeat(5 - u.rating)}</span>
-        <b>${h(u.pengguna)}</b> <small>${h(u.diubah || u.dibuat)}</small>
-        ${u.komentar ? `<div>${h(u.komentar)}</div>` : ''}
-      </div>`).join('') || '<p class="info">Belum ada ulasan. Jadilah yang pertama!</p>';
+        <div class="ulasan-atas">
+          <div><b>${h(u.pengguna)}</b> <small>${h(u.diubah || u.dibuat)}</small></div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="bintang">${'&#9733;'.repeat(u.rating)}${'&#9734;'.repeat(5 - u.rating)}</span>
+            ${milikIni ? `
+              <div class="opsi-ulasan-wrap">
+                <button type="button" class="btn-titik-ulasan" data-aksi="toggle-opsi-ulasan" aria-label="Opsi ulasan">&#8942;</button>
+                <div class="menu-ulasan-popup" hidden>
+                  <button type="button" data-aksi="edit-ulasan-saya">&#9998; Edit</button>
+                  <button type="button" class="hapus" data-aksi="hapus-ulasan">&#128465; Hapus</button>
+                </div>
+              </div>` : ''}
+          </div>
+        </div>
+        ${u.komentar ? `<div style="margin-top:4px">${h(u.komentar)}</div>` : ''}
+      </div>`;
+    }).join('') || '<p class="info">Belum ada ulasan. Jadilah yang pertama!</p>';
     const opsi = (n) => [5, 4, 3, 2, 1].map((x) => `<option value="${x}" ${x === n ? 'selected' : ''}>${x} bintang</option>`).join('');
     kotak.innerHTML = `
       <h2 style="margin-top:0">Ulasan pengguna</h2>
       <p class="info">${r.meta.total} ulasan${rata ? ' &middot; rata-rata ' + h(rata) + ' dari 5' : ''}</p>
       ${daftar}
-      <h3>${milik ? 'Ulasanmu' : 'Tulis ulasan'}</h3>
-      <form id="f-ulasan" data-id="${h(id)}" data-ulasan="${milik ? h(milik.id) : ''}" data-versi="${milik ? h(milik.versi) : ''}">
-        <label>Rating</label><select name="rating">${opsi(milik ? milik.rating : 5)}</select>
-        <label>Komentar (maksimal 500 karakter)</label>
-        <textarea name="komentar" rows="3" maxlength="500">${milik ? h(milik.komentar || '') : ''}</textarea>
-        <p id="galat-ulasan" class="galat" role="alert"></p>
-        <button class="utama" type="submit">${milik ? 'Perbarui ulasan' : 'Kirim ulasan'}</button>
-        ${milik ? '<button class="bahaya" type="button" data-aksi="hapus-ulasan">Hapus ulasanku</button>' : ''}
-      </form>`;
+      <div id="kotak-form-ulasan" ${milik ? 'hidden' : ''}>
+        <h3>${milik ? 'Ulasanmu' : 'Tulis ulasan'}</h3>
+        <form id="f-ulasan" data-id="${h(id)}" data-ulasan="${milik ? h(milik.id) : ''}" data-versi="${milik ? h(milik.versi) : ''}">
+          <label>Rating</label><select name="rating">${opsi(milik ? milik.rating : 5)}</select>
+          <label>Komentar (maksimal 500 karakter)</label>
+          <textarea name="komentar" rows="3" maxlength="500">${milik ? h(milik.komentar || '') : ''}</textarea>
+          <p id="galat-ulasan" class="galat" role="alert"></p>
+          <button class="utama" type="submit">${milik ? 'Perbarui ulasan' : 'Kirim ulasan'}</button>
+          ${milik ? '<button type="button" data-aksi="batal-edit-ulasan">Batal</button> <button class="bahaya" type="button" data-aksi="hapus-ulasan">Hapus ulasanku</button>' : ''}
+        </form>
+      </div>`;
   } catch (e) {
     kotak.innerHTML = `<h2 style="margin-top:0">Ulasan pengguna</h2><p class="galat">${h(pesanGalat(e))}</p>`;
   }
@@ -363,13 +389,39 @@ const aksi = {
   'ganti-mode': () => atur(!modeDaftar),
   cari: () => { st.page = 1; muatDaftar(); },
   hal: (d) => { st.page = Math.max(1, Number(d.ke)); muatDaftar(); },
-  'hapus-ulasan': () => hapusUlasanku(),
+  'hapus-ulasan': () => {
+    document.querySelectorAll('.menu-ulasan-popup').forEach((m) => { m.hidden = true; });
+    hapusUlasanku();
+  },
+  'toggle-opsi-ulasan': (_, el) => {
+    const menu = el.closest('.opsi-ulasan-wrap')?.querySelector('.menu-ulasan-popup');
+    if (!menu) return;
+    const buka = menu.hidden;
+    document.querySelectorAll('.menu-ulasan-popup').forEach((m) => { m.hidden = true; });
+    menu.hidden = !buka;
+  },
+  'edit-ulasan-saya': () => {
+    document.querySelectorAll('.menu-ulasan-popup').forEach((m) => { m.hidden = true; });
+    const kf = $('#kotak-form-ulasan');
+    if (kf) {
+      kf.hidden = false;
+      kf.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      kf.querySelector('textarea')?.focus();
+    }
+  },
+  'batal-edit-ulasan': () => {
+    const kf = $('#kotak-form-ulasan');
+    if (kf) kf.hidden = true;
+  },
 };
 document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('.opsi-ulasan-wrap')) {
+    document.querySelectorAll('.menu-ulasan-popup').forEach((m) => { m.hidden = true; });
+  }
   const el = ev.target.closest('[data-aksi]');
   if (!el || el.disabled) return;
   const f = aksi[el.dataset.aksi];
-  if (f) f(el.dataset);
+  if (f) f(el.dataset, el);
 });
 $('#q').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { st.page = 1; muatDaftar(); } });
 $('#kategori').addEventListener('change', () => { st.page = 1; muatDaftar(); });

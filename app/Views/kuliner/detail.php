@@ -10,6 +10,16 @@
 
 <?= $this->section('head') ?>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+.opsi-ulasan-wrap{position:relative;display:inline-flex;align-items:center}
+.btn-titik-ulasan{background:transparent;border:1px solid transparent;border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--abu);font-size:18px;line-height:1;padding:0;transition:background .15s,border-color .15s,color .15s}
+.btn-titik-ulasan:hover,.btn-titik-ulasan[aria-expanded="true"]{background:#faf4ea;border-color:var(--garis);color:var(--marun)}
+.menu-ulasan-popup{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--garis);border-radius:10px;box-shadow:0 8px 24px rgba(48,24,14,.14);min-width:136px;z-index:30;padding:4px}
+.menu-ulasan-popup button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:7px;padding:8px 10px;font:inherit;font-size:13.5px;font-weight:600;color:var(--teks);cursor:pointer;text-align:left}
+.menu-ulasan-popup button:hover{background:#faf4ea;color:var(--marun)}
+.menu-ulasan-popup button.hapus{color:#b3261e}
+.menu-ulasan-popup button.hapus:hover{background:#fde8e6;color:#9b2c20}
+</style>
 <?= $this->endSection() ?>
 
 <?= $this->section('konten') ?>
@@ -142,12 +152,24 @@ foreach ($menu as $m) {
     <?php if (empty($ulasan)): ?>
       <p style="color:var(--abu);">Belum ada ulasan untuk restoran ini. Jadilah yang pertama memberikan ulasan!</p>
     <?php else: ?>
+      <?php $sayaId = (int) (session()->get('pengguna_id') ?? 0); ?>
       <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px;">
-        <?php foreach ($ulasan as $u): ?>
+        <?php foreach ($ulasan as $u): $milikSaya = $sayaId > 0 && (int) ($u['pengguna_id'] ?? 0) === $sayaId; ?>
           <div style="border-bottom:1px solid var(--garis);padding-bottom:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span style="font-weight:bold;color:var(--teks);"><?= esc($u['username']) ?></span>
-              <span class="rating">&#9733; <?= esc($u['rating']) ?></span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="rating">&#9733; <?= esc($u['rating']) ?></span>
+                <?php if ($milikSaya): ?>
+                  <div class="opsi-ulasan-wrap">
+                    <button type="button" class="btn-titik-ulasan" data-aksi="toggle-opsi-ulasan" aria-expanded="false" aria-label="Opsi ulasan" title="Opsi ulasan">&#8942;</button>
+                    <div class="menu-ulasan-popup" hidden>
+                      <button type="button" data-aksi="edit-ulasan-saya">&#9998; Edit</button>
+                      <button type="submit" form="form-hapus-ulasan" class="hapus">&#128465; Hapus</button>
+                    </div>
+                  </div>
+                <?php endif; ?>
+              </div>
             </div>
             <?php if (!empty($u['komentar'])): ?>
               <p style="margin:6px 0 4px;font-size:14px;color:#333;line-height:1.4;"><?= nl2br(esc($u['komentar'])) ?></p>
@@ -159,7 +181,7 @@ foreach ($menu as $m) {
     <?php endif; ?>
 
     <!-- Kolom Buat Ulasan -->
-    <div style="background:#fdfaf5;border:1px solid var(--garis);padding:18px;border-radius:12px;margin-top:20px;">
+    <div id="kotak-form-ulasan" <?= $ulasanSaya ? 'hidden' : '' ?> style="background:#fdfaf5;border:1px solid var(--garis);padding:18px;border-radius:12px;margin-top:20px;">
       <?php if (session()->has('pengguna_id')): ?>
         <h3 style="margin-top:0;font-size:18px;color:var(--marun);">
           <?= $ulasanSaya ? '✏️ Ubah Ulasan Anda' : '✍️ Tulis Ulasan untuk ' . esc($r['nama']) ?>
@@ -169,11 +191,11 @@ foreach ($menu as $m) {
           <div style="margin-bottom:12px;">
             <label for="rating" style="display:block;font-weight:600;margin-bottom:4px;font-size:14px;">Beri Rating:</label>
             <select name="rating" id="rating" style="padding:8px 12px;border:1px solid var(--garis);border-radius:8px;background:#fff;font-family:inherit;" required>
-              <option value="5" <?= ($ulasanSaya['rating'] ?? 5) === 5 ? 'selected' : '' ?>>⭐⭐⭐⭐⭐ (5 - Sangat Enak / Rekomendasi)</option>
-              <option value="4" <?= ($ulasanSaya['rating'] ?? 0) === 4 ? 'selected' : '' ?>>⭐⭐⭐⭐ (4 - Enak & Puas)</option>
-              <option value="3" <?= ($ulasanSaya['rating'] ?? 0) === 3 ? 'selected' : '' ?>>⭐⭐⭐ (3 - Cukup Enak)</option>
-              <option value="2" <?= ($ulasanSaya['rating'] ?? 0) === 2 ? 'selected' : '' ?>>⭐⭐ (2 - Kurang Puas)</option>
-              <option value="1" <?= ($ulasanSaya['rating'] ?? 0) === 1 ? 'selected' : '' ?>>⭐ (1 - Kecewa)</option>
+              <option value="5" <?= (int) ($ulasanSaya['rating'] ?? 5) === 5 ? 'selected' : '' ?>>⭐⭐⭐⭐⭐ (5 - Sangat Enak / Rekomendasi)</option>
+              <option value="4" <?= (int) ($ulasanSaya['rating'] ?? 0) === 4 ? 'selected' : '' ?>>⭐⭐⭐⭐ (4 - Enak & Puas)</option>
+              <option value="3" <?= (int) ($ulasanSaya['rating'] ?? 0) === 3 ? 'selected' : '' ?>>⭐⭐⭐ (3 - Cukup Enak)</option>
+              <option value="2" <?= (int) ($ulasanSaya['rating'] ?? 0) === 2 ? 'selected' : '' ?>>⭐⭐ (2 - Kurang Puas)</option>
+              <option value="1" <?= (int) ($ulasanSaya['rating'] ?? 0) === 1 ? 'selected' : '' ?>>⭐ (1 - Kecewa)</option>
             </select>
           </div>
 
@@ -187,6 +209,7 @@ foreach ($menu as $m) {
               <?= $ulasanSaya ? 'Perbarui Ulasan' : 'Kirim Ulasan' ?>
             </button>
             <?php if ($ulasanSaya): ?>
+              <button type="button" class="tombol-sekunder" data-aksi="batal-edit-ulasan">Batal</button>
               <button type="submit" form="form-hapus-ulasan" class="tombol-sekunder" style="color:#b3261e;border-color:#e8b9b5;">
                 Hapus Ulasan Saya
               </button>
@@ -253,5 +276,46 @@ L.marker([lat, lng]).addTo(peta).bindTooltip(isi, {
   offset: [0, -36]
 });
 window.addEventListener('load', function () { peta.invalidateSize(); peta.setView([lat, lng], 16); });
+
+document.addEventListener('click', function (ev) {
+  var t = ev.target;
+  var btnTitik = t.closest('[data-aksi="toggle-opsi-ulasan"]');
+  if (btnTitik) {
+    var wrap = btnTitik.closest('.opsi-ulasan-wrap');
+    var menu = wrap ? wrap.querySelector('.menu-ulasan-popup') : null;
+    if (menu) {
+      var akanBuka = menu.hidden;
+      document.querySelectorAll('.menu-ulasan-popup').forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll('.btn-titik-ulasan').forEach(function (el) { el.setAttribute('aria-expanded', 'false'); });
+      menu.hidden = !akanBuka;
+      btnTitik.setAttribute('aria-expanded', akanBuka ? 'true' : 'false');
+    }
+    return;
+  }
+
+  if (t.closest('[data-aksi="edit-ulasan-saya"]')) {
+    document.querySelectorAll('.menu-ulasan-popup').forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll('.btn-titik-ulasan').forEach(function (el) { el.setAttribute('aria-expanded', 'false'); });
+    var kotak = document.getElementById('kotak-form-ulasan');
+    if (kotak) {
+      kotak.hidden = false;
+      kotak.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var km = document.getElementById('komentar');
+      if (km) setTimeout(function () { km.focus(); }, 250);
+    }
+    return;
+  }
+
+  if (t.closest('[data-aksi="batal-edit-ulasan"]')) {
+    var kotakBatal = document.getElementById('kotak-form-ulasan');
+    if (kotakBatal) kotakBatal.hidden = true;
+    return;
+  }
+
+  if (!t.closest('.opsi-ulasan-wrap')) {
+    document.querySelectorAll('.menu-ulasan-popup').forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll('.btn-titik-ulasan').forEach(function (el) { el.setAttribute('aria-expanded', 'false'); });
+  }
+});
 </script>
 <?= $this->endSection() ?>
