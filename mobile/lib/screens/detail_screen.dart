@@ -619,21 +619,45 @@ class _DetailScreenState extends State<DetailScreen> {
                     const Icon(Icons.star, size: 15, color: WarnaKuliner.emas),
                   if (_bolehKelolaUlasan(u)) ...[
                     const SizedBox(width: 4),
-                    IconButton(
-                      tooltip: 'Ubah ulasan',
-                      icon: const Icon(Icons.edit_outlined, size: 18, color: WarnaKuliner.marun),
-                      visualDensity: VisualDensity.compact,
+                    PopupMenuButton<String>(
+                      tooltip: 'Opsi ulasan',
                       padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
-                      onPressed: () => _bukaFormUlasan(lama: u),
-                    ),
-                    IconButton(
-                      tooltip: 'Hapus ulasan',
-                      icon: const Icon(Icons.delete_outline, size: 18, color: WarnaKuliner.merahTeks),
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
-                      onPressed: () => _hapusUlasan(u),
+                      style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(28, 28),
+                      ),
+                      color: WarnaKuliner.putih,
+                      icon: const Icon(Icons.more_vert, size: 20, color: WarnaKuliner.abu),
+                      onSelected: (aksi) {
+                        if (aksi == 'edit') {
+                          _bukaFormUlasan(lama: u);
+                        } else if (aksi == 'hapus') {
+                          _hapusUlasan(u);
+                        }
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: 'edit',
+                          child: Row(
+                            children: [
+                              Icon(Icons.edit_outlined, size: 18, color: WarnaKuliner.marun),
+                              SizedBox(width: 8),
+                              Text('Edit'),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'hapus',
+                          child: Row(
+                            children: [
+                              Icon(Icons.delete_outline, size: 18, color: WarnaKuliner.merahTeks),
+                              SizedBox(width: 8),
+                              Text('Hapus', style: TextStyle(color: WarnaKuliner.merahTeks)),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ],
