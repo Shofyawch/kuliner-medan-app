@@ -169,6 +169,16 @@ class Api {
     return Restoran.fromJson(Map<String, dynamic>.from(body['data']));
   }
 
+  Future<void> ubahRestoran(int id, Map<String, dynamic> data) async {
+    await _kirim(
+      () => http.put(
+        _uri('/restoran/$id'),
+        headers: _headers,
+        body: jsonEncode(data),
+      ),
+    );
+  }
+
   // ---------- Ulasan ----------
   Future<List<Ulasan>> ulasan(int restoranId) async {
     final body = await _kirim(
@@ -192,6 +202,31 @@ class Api {
           if (komentar.isNotEmpty) 'komentar': komentar,
         }),
       ),
+    );
+  }
+
+  Future<void> ubahUlasan(
+    int ulasanId,
+    int rating,
+    String komentar,
+    int versi,
+  ) async {
+    await _kirim(
+      () => http.put(
+        _uri('/ulasan/$ulasanId'),
+        headers: _headers,
+        body: jsonEncode({
+          'rating': rating,
+          'komentar': komentar,
+          'versi': versi,
+        }),
+      ),
+    );
+  }
+
+  Future<void> hapusUlasan(int ulasanId) async {
+    await _kirim(
+      () => http.delete(_uri('/ulasan/$ulasanId'), headers: _headers),
     );
   }
 }
