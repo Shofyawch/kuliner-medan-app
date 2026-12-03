@@ -64,39 +64,26 @@ GET https://<URL_HOST_ANDA>/api/v1/restoran/terdekat?lat=3.592594&lng=98.676002&
       },
       "rating": 4.8,
       "jumlah_ulasan": 342,
+      "rating_web": 4.9,
+      "jumlah_ulasan_web": 12,
+      "versi": 1,
       "jarak_km": 0.18,
       "info_halal": "Halal",
-      "foto": "/img/restoran/soto-kesawan.jpg"
-    },
-    {
-      "id": 4,
-      "nama": "Restoran Tip Top",
-      "slug": "restoran-tip-top",
-      "alamat": "Jl. Jenderal Ahmad Yani No. 92, Kesawan",
-      "kecamatan": "Medan Barat",
-      "lokasi": {
-        "lat": 3.588820,
-        "lng": 98.681150
-      },
-      "kategori": "Kue & Bakery",
-      "jenis_masakan": "Kolonial & Khas",
-      "harga": {
-        "min": 30000,
-        "max": 75000,
-        "catatan": "estimasi"
-      },
-      "rating": 4.6,
-      "jumlah_ulasan": 520,
-      "jarak_km": 0.45,
-      "info_halal": "Halal",
-      "foto": "/img/restoran/tip-top.jpg"
+      "foto": "https://<URL_HOST_ANDA>/img/restoran/soto-kesawan.jpg"
     }
   ],
   "meta": {
-    "total": 2
+    "pusat": {
+      "lat": 3.592594,
+      "lng": 98.676002
+    },
+    "radius_km": 3,
+    "jumlah": 1,
+    "catatan": "Jarak garis lurus, bukan jarak tempuh."
   }
 }
 ```
+> **Catatan rating:** `rating` & `jumlah_ulasan` adalah data statis rating Google, sedangkan **`rating_web` & `jumlah_ulasan_web`** dihitung real-time dari ulasan pengguna di web/aplikasi.
 
 ---
 
@@ -129,19 +116,20 @@ GET https://<URL_HOST_ANDA>/api/v1/restoran/terdekat?lat=3.592594&lng=98.676002&
 
 ### C. Ambil Detail Restoran Tertentu & Daftar Menu Lengkap
 * **Method:** `GET`
-* **URL:** `https://<URL_HOST_ANDA>/api/v1/restoran/{id}`  *(atau gunakan `{slug}`)*
+* **URL:** `https://<URL_HOST_ANDA>/api/v1/restoran/{slug}` *(gunakan `slug` dari hasil `/restoran` atau `/restoran/terdekat`)*
 * **Contoh:**
-  `https://<URL_HOST_ANDA>/api/v1/restoran/1`
-* **Response JSON:** Berisi informasi alamat lengkap, nomor telepon, link Google Maps, deskripsi, serta seluruh daftar menu makanan dan minuman beserta harganya.
+  `https://<URL_HOST_ANDA>/api/v1/restoran/soto-kesawan-enak`
+* **Response JSON:** Berisi informasi alamat lengkap, nomor telepon, link Google Maps, deskripsi, `rating_web`, `jumlah_ulasan_web`, serta seluruh daftar menu makanan dan minuman beserta harganya.
 
 ---
 
 ## 💬 3. Membaca Ulasan Pengunjung Restoran
 
-Untuk menampilkan ulasan pengunjung pada restoran kuliner tertentu di situs web penginapan Anda:
+Untuk menampilkan ulasan pengunjung pada restoran kuliner tertentu di situs web penginapan Anda (data selalu real-time dari database, tidak di-cache di sisi API):
 
 * **Method:** `GET`
 * **URL:** `https://<URL_HOST_ANDA>/api/v1/restoran/{id}/ulasan`
+* **Query Parameter Opsional:** `page` (default: `1`), `per_page` (default: `20`, maks: `50`)
 * **Contoh Response JSON:**
 ```json
 {
@@ -149,12 +137,54 @@ Untuk menampilkan ulasan pengunjung pada restoran kuliner tertentu di situs web 
   "data": [
     {
       "id": 10,
-      "penulis": "Rizky Pratama",
+      "restoran_id": 1,
+      "restoran": "Soto Kesawan Enak",
+      "pengguna": "Rizky Pratama",
       "rating": 5,
       "komentar": "Rasanya otentik khas Medan dan sangat dekat dengan hotel tempat menginap!",
-      "created_at": "2026-11-24 14:10:00"
+      "versi": 1,
+      "dibuat": "2026-11-24 14:10:00",
+      "diubah": "2026-11-24 14:10:00"
     }
-  ]
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "total_pages": 1,
+    "rata_rata_rating": 5
+  }
+}
+```
+> **Penting untuk sinkronisasi:** Gunakan key **`pengguna`** dan **`dibuat`** (bukan `penulis` / `created_at`), dan pastikan aplikasi penginapan memanggil ulang endpoint ini saat halaman dibuka/di-refresh agar ulasan baru langsung tampil.
+
+### Contoh Mengambil Ulasan Restoran (PHP & JavaScript):
+```php
+<?php
+// $restoranId diambil dari field "id" pada response /restoran atau /restoran/terdekat
+$restoranId = 1;
+$urlUlasan  = "https://<URL_HOST_ANDA>/api/v1/restoran/{$restoranId}/ulasan?per_page=20";
+
+$opts = [
+    'http' => [
+        'method'  => 'GET',
+        'header'  => "ngrok-skip-browser-warning: 1\r\nAccept: application/json\r\n",
+        'timeout' => 8,
+    ],
+    'ssl' => ['verify_peer' => false, 'verify_peer_name' => false],
+];
+$res = @file_get_contents($urlUlasan, false, stream_context_create($opts));
+$ulasan = $res ? (json_decode($res, true)['data'] ?? []) : [];
+// Field tiap item: $u['pengguna'], $u['rating'], $u['komentar'], $u['dibuat']
+```
+
+```javascript
+async function getUlasanRestoran(restoranId) {
+  const res = await fetch(`${BASE_KULINER_URL}/restoran/${restoranId}/ulasan?per_page=20`, {
+    headers: { 'ngrok-skip-browser-warning': '1', 'Accept': 'application/json' }
+  });
+  const json = await res.json();
+  return json.status === 'success' ? json.data : [];
 }
 ```
 
