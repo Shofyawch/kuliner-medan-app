@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../models.dart';
 import '../tema.dart';
+import 'admin_screen.dart';
 import 'detail_screen.dart';
 import 'login_screen.dart';
 
@@ -112,6 +113,18 @@ class _HomeScreenState extends State<HomeScreen> {
           child: ColoredBox(color: WarnaKuliner.emas, child: SizedBox(height: 2, width: double.infinity)),
         ),
         actions: [
+          if (Api.instance.role == 'admin')
+            IconButton(
+              tooltip: 'Dashboard admin',
+              icon: const Icon(Icons.admin_panel_settings,
+                  color: WarnaKuliner.emasTerang),
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AdminScreen()),
+                );
+                if (mounted && Api.instance.sudahLogin) _muatUlang();
+              },
+            ),
           IconButton(
             tooltip: 'Keluar',
             icon: const Icon(Icons.logout, color: WarnaKuliner.emasTerang),

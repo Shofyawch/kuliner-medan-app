@@ -100,6 +100,26 @@ class Api {
     return body;
   }
 
+  // ---------- Admin ----------
+  /// Panggilan umum yang dipakai dashboard admin.
+  Future<Map<String, dynamic>> panggil(
+    String metode,
+    String path, {
+    Map<String, String>? query,
+    Map<String, dynamic>? data,
+  }) {
+    return _kirim(() {
+      final uri = _uri(path, query);
+      final isi = data == null ? null : jsonEncode(data);
+      return switch (metode) {
+        'POST' => http.post(uri, headers: _headers, body: isi),
+        'PUT' => http.put(uri, headers: _headers, body: isi),
+        'DELETE' => http.delete(uri, headers: _headers),
+        _ => http.get(uri, headers: _headers),
+      };
+    });
+  }
+
   // ---------- Akun ----------
   Future<void> login(String user, String pass) async {
     final body = await _kirim(
