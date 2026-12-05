@@ -1,6 +1,6 @@
 # Kuliner Khas Medan
 
-Aplikasi untuk menjelajahi kuliner khas **Kota Medan**, terdiri dari satu REST API dan beberapa tampilan web di atas satu database PostgreSQL. Dibuat dengan CodeIgniter 4.
+Aplikasi untuk menjelajahi kuliner khas **Kota Medan**, terdiri dari satu REST API, beberapa tampilan web, dan aplikasi mobile Flutter di atas satu database PostgreSQL. Dibuat dengan CodeIgniter 4 dan Flutter.
 
 > Catatan data: harga menu masih **estimasi**. Status halal banyak yang belum terverifikasi.
 
@@ -22,6 +22,7 @@ Aplikasi untuk menjelajahi kuliner khas **Kota Medan**, terdiri dari satu REST A
 | Dashboard admin | `/admin` | REST API (setelah login admin) |
 | Web Admin | `/web-admin.html` | REST API |
 | Web Pengguna | `/web-publik.html` | REST API |
+| Aplikasi Mobile | Folder `mobile/` (Flutter) | REST API |
 | REST API | `/api/v1` | lihat [docs/API.md](docs/API.md) |
 
 ## Kebutuhan
@@ -29,6 +30,7 @@ Aplikasi untuk menjelajahi kuliner khas **Kota Medan**, terdiri dari satu REST A
 - PHP 8.2 atau lebih baru dengan ekstensi `intl`, `mbstring`, `pgsql`, `curl`, `xml`
 - Composer
 - PostgreSQL (tim memakai Supabase) dan klien `psql`
+- Flutter SDK (untuk menjalankan aplikasi mobile di `mobile/`)
 - Git
 
 ## Cara memasang
@@ -48,6 +50,16 @@ Tambahkan juga baris `database.default.charset = utf8` di `.env`. Tanpa itu bisa
 Buka http://localhost:8080. Kalau port 8080 tidak bisa dipakai, jalankan `php spark serve --host 127.0.0.1 --port 8081` dan ubah `app.baseURL` di `.env` mengikuti alamat itu.
 
 File `.env` **jangan** diunggah ke GitHub, dan password atau kunci **jangan** dikirim lewat chat.
+
+### Menjalankan Aplikasi Mobile (Flutter)
+
+Pastikan server API (`php spark serve`) sudah berjalan dan sesuaikan `apiBaseUrl` di `mobile/lib/config.dart`:
+
+~~~bash
+cd mobile
+flutter pub get
+flutter run
+~~~
 
 ## Database
 
@@ -75,6 +87,14 @@ File `.env` **jangan** diunggah ke GitHub, dan password atau kunci **jangan** di
 - Sebelum mulai: `git pull`.
 - Setelah selesai: `git add <berkas>`, `git commit -m "pesan singkat"`, `git pull`, `git push`.
 - Bagi tugas per bagian supaya tidak mengedit berkas yang sama.
+
+## Tim Pengembang
+
+- Ruth (Ketua)
+- Shofy
+- Marlina
+- Neva
+- Ahmad Fauzan
 
 ## Lisensi
 
